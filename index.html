@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio</title>
+
+<!--
+  HOW TO USE THIS TEMPLATE
+  =========================
+  Concept: a technical drawing / blueprint index. Status is shown the way a
+  drafter would show it — by line convention, not color:
+    solid border  = built / shipped
+    dashed border = in progress
+    dotted border = planned, not yet started
+  This mapping is set once via data-status on each card ("shipped" / "progress"
+  / "future") and both the card border and the legend filter read it.
+
+  1. Replace the bracketed placeholders in the header (name, role, links).
+  2. Duplicate an <article class="card"> block inside <main class="catalog">
+     to add a project. Set data-status to "shipped", "progress", or "future".
+  3. Update the small "FIG. 0X" label and the TYPE / YEAR spec line per card.
+  4. Plain HTML/CSS/JS, no build step — open the file directly in a browser.
+-->
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:wght@700;800&family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --blue: #0E2C4E;
+    --blue-deep: #091D36;
+    --line: #E7F2FF;
+    --line-soft: #9DBEDE;
+    --line-faint: #3E5D82;
+    --accent: #FF6A39;
+    --ease: cubic-bezier(.22,1,.36,1);
+    --max: 1080px;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+
+  body{
+    margin:0;
+    background-color: var(--blue);
+    background-image:
+      linear-gradient(rgba(157,190,222,.10) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(157,190,222,.10) 1px, transparent 1px),
+      linear-gradient(rgba(157,190,222,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(157,190,222,.035) 1px, transparent 1px);
+    background-size: 88px 88px, 88px 88px, 22px 22px, 22px 22px;
+    color: var(--line);
+    font-family:'Archivo', sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    position: relative;
+  }
+
+  body::before{
+    content:'';
+    position: fixed;
+    inset: 14px;
+    border: 1px solid rgba(157,190,222,.16);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  ::selection{ background: var(--accent); color:#1a0900; }
+
+  .wrap{ position:relative; z-index:1; max-width: var(--max); margin:0 auto; padding: 0 28px; }
+
+  a{ color:inherit; }
+  a:focus-visible, button:focus-visible{
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  /* ---------- crosshair registration marks ---------- */
+  .crosshair{ position:absolute; width:14px; height:14px; pointer-events:none; transition: transform .3s var(--ease); }
+  .crosshair::before, .crosshair::after{ content:''; position:absolute; background: var(--line-faint); }
+  .crosshair::before{ left:6px; top:0; width:1px; height:14px; }
+  .crosshair::after{ top:6px; left:0; width:14px; height:1px; }
+  .crosshair.tl{ top:-7px; left:-7px; }
+  .crosshair.tr{ top:-7px; right:-7px; }
+  .crosshair.bl{ bottom:-7px; left:-7px; }
+  .crosshair.br{ bottom:-7px; right:-7px; }
+
+  /* ---------- HERO ---------- */
+  .hero{ padding: 88px 0 8px; position:relative; }
+
+  .meta-row{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: .76rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--line-faint);
+    margin: 0 0 30px;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: .82rem;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--line-soft);
+    margin: 0 0 18px;
+  }
+  .cursor-blink{
+    display:inline-block;
+    color: var(--accent);
+    animation: blink 1.1s steps(2, start) infinite;
+  }
+  @keyframes blink{ to{ opacity: 0; } }
+
+  .name{
+    font-family:'Big Shoulders Stencil', sans-serif;
+    font-weight: 800;
+    text-transform: uppercase;
+    font-size: clamp(2.8rem, 8vw, 5.4rem);
+    line-height: 0.98;
+    letter-spacing: .01em;
+    margin: 0 0 20px;
+    color: var(--line);
+  }
+
+  .role{
+    font-size: 1.06rem;
+    color: var(--line-soft);
+    max-width: 48ch;
+    margin: 0 0 34px;
+  }
+  .role .muted{ color: var(--line-faint); }
+
+  .cta-row{ display:flex; gap:14px; flex-wrap:wrap; margin-bottom: 36px; }
+
+  .btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: .82rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    padding: 13px 22px;
+    border-radius: 0;
+    text-decoration:none;
+    cursor:pointer;
+    border: 1.5px solid var(--line-soft);
+    background: transparent;
+    color: var(--line);
+    transition: transform .3s var(--ease), background .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease);
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .btn--primary{ background: var(--line); border-color: var(--line); color: var(--blue-deep); font-weight:600; }
+  .btn--primary:hover{ background: var(--accent); border-color: var(--accent); color: #1a0900; transform: translateY(-3px); }
+
+  .btn--ghost:hover{ border-color: var(--line); background: rgba(231,242,255,.06); transform: translateY(-3px); }
+
+  .tabs-contact{ display:flex; gap:18px; flex-wrap:wrap; }
+  .tab{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: .78rem;
+    letter-spacing: .04em;
+    text-decoration:none;
+    color: var(--line-soft);
+    transition: color .25s ease;
+  }
+  .tab::before{ content:'[ '; color: var(--line-faint); }
+  .tab::after{ content:' ]'; color: var(--line-faint); }
+  .tab:hover{ color: var(--accent); }
+
+  /* ---------- SCALE BAR ---------- */
+  .scale-bar{ margin: 44px 0 10px; }
+  .scale-svg{ width:100%; height:22px; display:block; overflow:visible; }
+  .scale-line{ stroke: var(--line-faint); stroke-width:1.5; stroke-dasharray:640; stroke-dashoffset:640; animation: draw 1.5s var(--ease) .2s forwards; }
+  .tick{ stroke: var(--line-faint); stroke-width:1.5; }
+  .tick--major{ stroke: var(--line-soft); }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  .scale-labels{ display:flex; justify-content:space-between; font-family:'IBM Plex Mono', monospace; font-size:.68rem; color: var(--line-faint); margin-top:6px; }
+
+  /* ---------- LEGEND / FILTER ---------- */
+  .legend{
+    display:flex;
+    gap: 30px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 46px 0 40px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(157,190,222,.18);
+  }
+
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: .8rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--line-faint);
+    padding: 4px 2px;
+    transition: color .25s ease;
+  }
+  .legend-item:hover{ color: var(--line-soft); }
+  .legend-item.is-active{ color: var(--accent); }
+
+  .swatch{ display:inline-block; width:26px; height:0; border-top: 2px solid currentColor; }
+  .swatch--dashed{ border-top-style: dashed; }
+  .swatch--dotted{ border-top-style: dotted; }
+  .swatch--all{ width:7px; height:7px; border-top:none; background: currentColor; }
+
+  /* ---------- CATALOG GRID ---------- */
+  .catalog{
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    padding: 0 0 40px;
+  }
+
+  .card{
+    position: relative;
+    background: rgba(9,29,54,.4);
+    border-width: 2px;
+    border-color: var(--line-soft);
+    padding: 24px 22px;
+    transition: transform .4s var(--ease), border-color .4s var(--ease);
+  }
+  .card[data-status="shipped"]{ border-style: solid; }
+  .card[data-status="progress"]{ border-style: dashed; }
+  .card[data-status="future"]{ border-style: dotted; border-color: var(--line-faint); }
+
+  .card:hover{ transform: translateY(-5px); border-color: var(--line); }
+  .card:hover .crosshair{ transform: scale(1.5); }
+
+  .card--future .card-desc{ color: var(--line-faint); font-style: italic; }
+
+  .card-top{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom: 16px; }
+  .fig-no{ font-family:'IBM Plex Mono', monospace; font-size: .78rem; color: var(--line-faint); }
+  .status-label{ font-family:'IBM Plex Mono', monospace; font-size: .7rem; letter-spacing:.06em; text-transform:uppercase; color: var(--line-soft); }
+  .card--future .status-label{ color: var(--line-faint); }
+
+  .card-title{
+    position: relative;
+    display: inline-block;
+    font-family:'Big Shoulders Stencil', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    font-size: 1.5rem;
+    letter-spacing: .01em;
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+  }
+  .card-title::after{
+    content:'';
+    position:absolute; left:0; bottom:0;
+    width:100%; height:2px;
+    background: var(--line-faint);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .45s var(--ease);
+  }
+  .card:hover .card-title::after{ transform: scaleX(1); }
+
+  .card-desc{ font-size: .93rem; color: var(--line-soft); margin: 0 0 16px; }
+
+  .card-spec{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: .72rem;
+    letter-spacing: .03em;
+    color: var(--line-faint);
+    text-transform: uppercase;
+    margin: 0 0 18px;
+  }
+
+  .card-link{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: .82rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    color: var(--line);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .card-link .arrow{ transition: transform .3s var(--ease); }
+  .card-link:hover .arrow{ transform: translateX(4px); }
+  .card-link:hover{ color: var(--accent); }
+
+  .card-link--muted{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: .78rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: var(--line-faint);
+    font-style: italic;
+    text-decoration: none;
+  }
+
+  /* ---------- FOOTER ---------- */
+  .footer{
+    margin-top: 10px;
+    padding: 26px 0 60px;
+    border-top: 1px solid rgba(157,190,222,.18);
+    font-family:'IBM Plex Mono', monospace;
+    font-size: .76rem;
+    color: var(--line-faint);
+  }
+
+  /* ---------- SCROLL REVEAL ---------- */
+  .reveal{ opacity:0; transform: translateY(20px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+  .reveal.in-view{ opacity:1; transform:none; }
+
+  .hero .reveal:nth-child(1){ transition-delay: .02s; }
+  .hero .reveal:nth-child(2){ transition-delay: .10s; }
+  .hero .reveal:nth-child(3){ transition-delay: .18s; }
+  .hero .reveal:nth-child(4){ transition-delay: .26s; }
+  .hero .reveal:nth-child(5){ transition-delay: .34s; }
+  .hero .reveal:nth-child(6){ transition-delay: .42s; }
+
+  .catalog .card:nth-child(1){ transition-delay: .02s; }
+  .catalog .card:nth-child(2){ transition-delay: .08s; }
+  .catalog .card:nth-child(3){ transition-delay: .14s; }
+  .catalog .card:nth-child(4){ transition-delay: .20s; }
+  .catalog .card:nth-child(5){ transition-delay: .26s; }
+  .catalog .card:nth-child(6){ transition-delay: .32s; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+    .reveal{ opacity:1; transform:none; }
+    .scale-line{ stroke-dashoffset:0; }
+    html{ scroll-behavior:auto; }
+  }
+
+  @media (max-width: 560px){
+    .hero{ padding: 60px 0 8px; }
+    .wrap{ padding: 0 20px; }
+    body::before{ inset: 8px; }
+    .legend{ gap: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="hero">
+    <p class="meta-row reveal">DWG NO. 001–A &nbsp;·&nbsp; SHEET 1/1 &nbsp;·&nbsp; SCALE NTS</p>
+
+    <p class="eyebrow reveal">Index of Work <span class="cursor-blink" aria-hidden="true">▮</span></p>
+    <h1 class="name reveal">Your Name</h1>
+    <p class="role reveal">A short line on what you make and who you make it for. <span class="muted">Based in [Your City].</span></p>
+
+    <div class="cta-row reveal">
+      <a href="#catalog" class="btn btn--primary">View work</a>
+      <a href="mailto:you@example.com" class="btn btn--ghost">Get in touch</a>
+    </div>
+
+    <nav class="tabs-contact reveal" aria-label="Contact links">
+      <a class="tab" href="mailto:you@example.com">Email</a>
+      <a class="tab" href="#">GitHub</a>
+      <a class="tab" href="#">LinkedIn</a>
+      <a class="tab" href="#">Résumé</a>
+    </nav>
+  </header>
+
+  <div class="scale-bar" aria-hidden="true">
+    <svg viewBox="0 0 640 24" class="scale-svg" preserveAspectRatio="none">
+      <line x1="0" y1="12" x2="640" y2="12" class="scale-line"/>
+      <line x1="0" y1="7" x2="0" y2="17" class="tick tick--major"/>
+      <line x1="64" y1="9" x2="64" y2="15" class="tick"/>
+      <line x1="128" y1="7" x2="128" y2="17" class="tick tick--major"/>
+      <line x1="192" y1="9" x2="192" y2="15" class="tick"/>
+      <line x1="256" y1="7" x2="256" y2="17" class="tick tick--major"/>
+      <line x1="320" y1="9" x2="320" y2="15" class="tick"/>
+      <line x1="384" y1="7" x2="384" y2="17" class="tick tick--major"/>
+      <line x1="448" y1="9" x2="448" y2="15" class="tick"/>
+      <line x1="512" y1="7" x2="512" y2="17" class="tick tick--major"/>
+      <line x1="576" y1="9" x2="576" y2="15" class="tick"/>
+      <line x1="640" y1="7" x2="640" y2="17" class="tick tick--major"/>
+    </svg>
+    <div class="scale-labels"><span>0</span><span>20</span><span>40</span><span>60</span><span>80</span><span>100</span></div>
+  </div>
+
+  <div class="legend" role="tablist" aria-label="Filter projects by status">
+    <button class="legend-item is-active" role="tab" aria-selected="true" data-filter="all">
+      <span class="swatch swatch--all" aria-hidden="true"></span>All
+    </button>
+    <button class="legend-item" role="tab" aria-selected="false" data-filter="shipped">
+      <span class="swatch" aria-hidden="true"></span>Built
+    </button>
+    <button class="legend-item" role="tab" aria-selected="false" data-filter="progress">
+      <span class="swatch swatch--dashed" aria-hidden="true"></span>In Progress
+    </button>
+    <button class="legend-item" role="tab" aria-selected="false" data-filter="future">
+      <span class="swatch swatch--dotted" aria-hidden="true"></span>Planned
+    </button>
+  </div>
+
+  <main class="catalog" id="catalog">
+
+    <article class="card reveal" data-status="shipped">
+      <span class="crosshair tl"></span><span class="crosshair tr"></span><span class="crosshair bl"></span><span class="crosshair br"></span>
+      <div class="card-top"><span class="fig-no">FIG. 01</span><span class="status-label">Built</span></div>
+      <h2 class="card-title">Project Title</h2>
+      <p class="card-desc">One or two sentences on what this project is, who it's for, and the problem it solves.</p>
+      <p class="card-spec">Type — Web App &nbsp;·&nbsp; Year — 2025</p>
+      <a href="#" class="card-link">View project <span class="arrow">→</span></a>
+    </article>
+
+    <article class="card reveal" data-status="shipped">
+      <span class="crosshair tl"></span><span class="crosshair tr"></span><span class="crosshair bl"></span><span class="crosshair br"></span>
+      <div class="card-top"><span class="fig-no">FIG. 02</span><span class="status-label">Built</span></div>
+      <h2 class="card-title">Project Title</h2>
+      <p class="card-desc">One or two sentences on what this project is, who it's for, and the problem it solves.</p>
+      <p class="card-spec">Type — Mobile App &nbsp;·&nbsp; Year — 2025</p>
+      <a href="#" class="card-link">View project <span class="arrow">→</span></a>
+    </article>
+
+    <article class="card reveal" data-status="progress">
+      <span class="crosshair tl"></span><span class="crosshair tr"></span><span class="crosshair bl"></span><span class="crosshair br"></span>
+      <div class="card-top"><span class="fig-no">FIG. 03</span><span class="status-label">In Progress</span></div>
+      <h2 class="card-title">Project Title</h2>
+      <p class="card-desc">A current build. Say where it stands and roughly when it's expected to ship.</p>
+      <p class="card-spec">Type — Open Source &nbsp;·&nbsp; Status — In Build</p>
+      <a href="#" class="card-link">Follow along <span class="arrow">→</span></a>
+    </article>
+
+    <article class="card reveal" data-status="progress">
+      <span class="crosshair tl"></span><span class="crosshair tr"></span><span class="crosshair bl"></span><span class="crosshair br"></span>
+      <div class="card-top"><span class="fig-no">FIG. 04</span><span class="status-label">In Progress</span></div>
+      <h2 class="card-title">Project Title</h2>
+      <p class="card-desc">A current build. Say where it stands and roughly when it's expected to ship.</p>
+      <p class="card-spec">Type — Research &nbsp;·&nbsp; Status — In Build</p>
+      <a href="#" class="card-link">Follow along <span class="arrow">→</span></a>
+    </article>
+
+    <article class="card card--future reveal" data-status="future">
+      <span class="crosshair tl"></span><span class="crosshair tr"></span><span class="crosshair bl"></span><span class="crosshair br"></span>
+      <div class="card-top"><span class="fig-no">FIG. 05</span><span class="status-label">Planned</span></div>
+      <h2 class="card-title">Next Entry</h2>
+      <p class="card-desc">Reserved for a project not yet started. Swap this card out once it's underway.</p>
+      <span class="card-link card-link--muted">Not yet drafted</span>
+    </article>
+
+    <article class="card card--future reveal" data-status="future">
+      <span class="crosshair tl"></span><span class="crosshair tr"></span><span class="crosshair bl"></span><span class="crosshair br"></span>
+      <div class="card-top"><span class="fig-no">FIG. 06</span><span class="status-label">Planned</span></div>
+      <h2 class="card-title">Next Entry</h2>
+      <p class="card-desc">Another open slot. Add a one-line idea here if you already know what's next.</p>
+      <span class="card-link card-link--muted">Not yet drafted</span>
+    </article>
+
+  </main>
+
+  <footer class="footer">
+    <p>Drawn by [Your Name] &nbsp;·&nbsp; Last revised [Month Year] &nbsp;·&nbsp; New sheets filed as work is finished.</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var legendItems = document.querySelectorAll('.legend-item');
+  var cards = document.querySelectorAll('.card');
+
+  legendItems.forEach(function(item){
+    item.addEventListener('click', function(){
+      legendItems.forEach(function(i){ i.classList.remove('is-active'); i.setAttribute('aria-selected','false'); });
+      item.classList.add('is-active');
+      item.setAttribute('aria-selected','true');
+
+      var filter = item.getAttribute('data-filter');
+      cards.forEach(function(card){
+        var status = card.getAttribute('data-status');
+        card.style.display = (filter === 'all' || filter === status) ? '' : 'none';
+      });
+    });
+  });
+
+  var revealEls = document.querySelectorAll('.reveal');
+  if('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('in-view');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: .15 });
+    revealEls.forEach(function(el){ io.observe(el); });
+  } else {
+    revealEls.forEach(function(el){ el.classList.add('in-view'); });
+  }
+})();
+</script>
+
+</body>
+</html>
